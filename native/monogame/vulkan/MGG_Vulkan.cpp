@@ -1774,15 +1774,6 @@ void MGVK_RecreateSwapChain(
 
 	MGVK_CleanupSwapChain(device);
 
-#if defined(MG_SDL2)
-	// We need to check if the window is shown.
-	// Otherwise, the game window will not be brought up to front when the game is launched on macOS.
-	if (SDL_GetWindowFlags(device->window) & SDL_WINDOW_SHOWN)
-	{
-		SDL_PumpEvents();
-	}
-#endif
-
 	VkSurfaceCapabilitiesKHR surface_capabilities;
 	res = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device->physicalDevice, device->surface, &surface_capabilities);
 	VK_CHECK_RESULT(res);
@@ -2126,6 +2117,9 @@ void MGVK_RecreateSwapChain(MGG_GraphicsDevice* device)
 
 	int width, height;
 #ifdef MG_SDL2
+	// Ensure any pending resize is flushed in the SDL event queue.
+	SDL_PumpEvents();
+
 	// Use the actual window size as source of truth.
 	// This is the recovery path for when Present() returns VK_SUBOPTIMAL_KHR or VK_ERROR_OUT_OF_DATE_KHR.
 	SDL_GetWindowSizeInPixels(device->window, &width, &height);
