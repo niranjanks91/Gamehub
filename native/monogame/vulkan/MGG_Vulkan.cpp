@@ -2120,11 +2120,21 @@ void MGVK_RecreateSwapChain(MGG_GraphicsDevice* device)
 		return;
 	}
 
+	int width, height;
+#ifdef MG_SDL2
+	// Use the actual window size as source of truth.
+	// This is the recovery path for when Present() returns VK_SUBOPTIMAL_KHR or VK_ERROR_OUT_OF_DATE_KHR.
+	SDL_GetWindowSizeInPixels(device->window, &width, &height);
+#else
+	width = static_cast<int>(device->swapchainWidth);
+	height = static_cast<int>(device->swapchainHeight);
+#endif
+
 	MGVK_RecreateSwapChain(
 		device,
 		device->window,
-		device->swapchainWidth,
-		device->swapchainHeight,
+		width,
+		height,
 		device->colorFormat,
 		device->depthFormat,
 		device->multiSampleCount,
