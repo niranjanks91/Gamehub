@@ -1775,8 +1775,12 @@ void MGVK_RecreateSwapChain(
 	MGVK_CleanupSwapChain(device);
 
 #if defined(MG_SDL2)
-	// Pump SDL event loop to ensure any pending resize is flushed.
-	SDL_PumpEvents();
+	// We need to check if the window is shown.
+	// Otherwise, the game window will not be brought up to front when the game is launched on macOS.
+	if (SDL_GetWindowFlags(device->window) & SDL_WINDOW_SHOWN)
+	{
+		SDL_PumpEvents();
+	}
 #endif
 
 	VkSurfaceCapabilitiesKHR surface_capabilities;
